@@ -263,9 +263,9 @@ function cleanText(text) {
 // ==========================================
 // GENERATE QUIZ - Call Backend API
 // ==========================================
-generateBtn.addEventListener('click', generateQuiz);
+generateBtn.addEventListener('click', handleGenerateQuiz);
 
-async function generateQuiz() {
+async function handleGenerateQuiz() {
     const cleanedText = generateBtn.dataset.cleanedText;
     
     if (!cleanedText) {
@@ -283,27 +283,17 @@ async function generateQuiz() {
     loadingSpinner.classList.remove('hidden');
     
     try {
-        // ** AI IS USED HERE **
-        // Send cleaned text to PHP backend which calls OpenAI API
-        const response = await fetch('php/generate_quiz.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ text: cleanedText })
-        });
+        // Call the API
+        const data = await generateQuiz(cleanedText);
         
-        if (!response.ok) {
-            throw new Error('Server error: ' + response.status);
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            currentQuiz = data.quiz;
+        if (data.success && data.questions) {
+            currentQuiz = { 
+                quiz_id: data.quiz_id,
+                questions: data.questions 
+            };
             displayQuiz(currentQuiz);
         } else {
-            throw new Error(data.error || 'Unknown error');
+            throw new Error('No questions received');
         }
         
     } catch (error) {
@@ -312,7 +302,7 @@ async function generateQuiz() {
         
         if (error.message.includes('OpenAI API key')) {
             errorMsg += 'API key not configured. Please check your configuration.';
-        } else if (error.message.includes('Server error')) {
+        } else if (error.message.includes('Server error') || error.message.includes('Server connection')) {
             errorMsg += 'Server connection failed.';
         } else {
             errorMsg += error.message;
@@ -322,6 +312,55 @@ async function generateQuiz() {
     } finally {
         loadingSpinner.classList.add('hidden');
         generateBtn.disabled = false;
+    }
+}
+
+// Generate quiz from text - API call
+async function generateQuiz(text) {
+    try {
+        console.log('Sending request to generate quiz...');
+        console.log('Text length:', text.length);
+
+        const response = await fetch('php/generate_quiz.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: text })
+        });
+
+        console.log('Response status:', response.status);
+
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status} ${response.statusText}`);
+        }
+
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            const text = await response.text();
+            console.error('Non-JSON response:', text);
+            throw new Error('Server returned invalid response format');
+        }
+
+        const data = await response.json();
+        console.log('Response data:', data);
+
+        if (!data.success) {
+            throw new Error(data.error || 'Failed to generate quiz');
+        }
+
+        if (!data.questions || !Array.isArray(data.questions) || data.questions.length === 0) {
+            throw new Error('No questions received from server');
+        }
+
+        return data;
+
+    } catch (error) {
+        console.error('Generate quiz error:', error);
+        if (error.message.includes('Failed to fetch')) {
+            throw new Error('Server connection failed. Please check if XAMPP is running.');
+        }
+        throw error;
     }
 }
 
