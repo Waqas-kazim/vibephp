@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashQuiz+ | Document to Quiz Generator</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">FlashQuiz+</span>
+            </div>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" id="navHome">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" id="navStats">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="20" x2="12" y2="10"></line>
+                    <line x1="18" y1="20" x2="18" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="16"></line>
+                </svg>
+                <span>Statistics</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="theme-switcher">
+                <span class="theme-label">Theme</span>
+                <button class="theme-toggle-btn" id="themeToggle">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main App -->
+    <div class="app-container">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="topbar-title">
+                <h1>Transform Documents into Quizzes</h1>
+                <p>Powered by AI</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+        
+        <!-- Upload Section -->
+        <section id="uploadSection" class="card">
+            <h2>📄 Upload Your Document</h2>
+            <p class="instruction">Upload a text or PDF file and we'll generate 5 quiz questions using AI</p>
+            
+            <div class="upload-area">
+                <input type="file" id="fileInput" accept=".txt,.pdf" hidden>
+                <label for="fileInput" class="file-label">
+                    <span class="upload-icon">📁</span>
+                    <span id="fileName">Choose a .txt or .pdf file</span>
+                </label>
+            </div>
+            
+            <div id="filePreview" class="file-preview hidden">
+                <h3>Document Preview:</h3>
+                <div id="previewText" class="preview-text"></div>
+                <p class="char-count">Character count: <span id="charCount">0</span> / 1500</p>
+            </div>
+            
+            <button id="generateBtn" class="btn btn-primary" disabled>
+                Generate Quiz ✨
+            </button>
+            
+            <div id="loadingSpinner" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Generating your quiz with AI...</p>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quizSection" class="card hidden">
+            <h2>📝 Your Quiz</h2>
+            <p class="quiz-info">Answer all 5 questions and submit to see your score</p>
+            
+            <form id="quizForm">
+                <div id="questionsContainer"></div>
+                
+                <button type="submit" class="btn btn-primary">
+                    Submit Answers 🎯
+                </button>
+            </form>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="card hidden">
+            <h2>🎉 Quiz Results</h2>
+            
+            <div class="score-display">
+                <div class="score-circle">
+                    <span id="scoreText">0/5</span>
+                </div>
+                <p class="score-message" id="scoreMessage"></p>
+            </div>
+            
+            <div id="answersReview"></div>
+            
+            <button id="retryBtn" class="btn btn-secondary">
+                Upload New Document 🔄
+            </button>
+        </section>
+
+        <!-- Stats Section -->
+        <section id="statsSection" class="card hidden">
+            <h2>📊 Quiz Statistics</h2>
+            
+            <div id="statsOverview" class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalQuizzes">0</div>
+                    <div class="stat-label">Total Quizzes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAttempts">0</div>
+                    <div class="stat-label">Total Attempts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgScore">0%</div>
+                    <div class="stat-label">Average Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="bestScore">0/5</div>
+                    <div class="stat-label">Best Score</div>
+                </div>
+            </div>
+            
+            <h3>📚 Quiz History</h3>
+            <div id="quizHistory" class="quiz-history"></div>
+        </section>
+
+        <!-- Quiz Detail Modal -->
+        <section id="quizDetailSection" class="card hidden">
+            <div class="stats-header">
+                <h2>📝 Quiz Details</h2>
+                <button id="closeDetailBtn" class="btn-close">✕</button>
+            </div>
+            
+            <div id="quizDetailContent"></div>
+        </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built for vibe-coding hackathon 🚀 | Powered by OpenAI</p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
